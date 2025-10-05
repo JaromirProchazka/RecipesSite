@@ -1,0 +1,148 @@
+openapi: "3.0.3"
+
+info:
+  title: Helenas Cookbook
+  version: "1.0"
+  description: View and comment Helenas recipes
+
+servers:
+  - url: /helenas.cookbook
+    description: Base path for API
+
+paths:
+  /recipes:
+    get:
+      summary: Brows recipes
+      description: Get a list of Helenas recipes
+      responses:
+        "200":
+          description: Fetched recipes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+              examples:
+                "Fetched recipes":
+                  value:
+                    data:
+                      - id: chicken_and_dumplings
+                        name: Chicken and Dumplings
+                        ingredients: [
+                          "Chicken 1", 
+                          "Dumplings 2"
+                        ]
+                        description: '{{$randomLoremParagraph}}'
+                        steps: [
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}'
+                        ]
+                      - id: baked_nacaroni_and_cheese
+                        name: Baked Macaroni and Cheese
+                        ingredients: [
+                          "Macaroni 500g", 
+                          "Cheese 1"
+                        ]
+                        description: '{{$randomLoremParagraph}}'
+                        steps: [
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}'
+                        ]
+                      - id: homemade_apple_pie
+                        name: Homemade Apple Pie
+                        ingredients: [
+                          "Apples 5", 
+                          "Pie 1"
+                        ]
+                        description: '{{$randomLoremParagraph}}'
+                        steps: [
+                          '{{$randomLoremParagraph}}',
+                          '{{$randomLoremParagraph}}'
+                        ]
+                "No bean found":
+                  summary: No recipes
+                  value:
+                    data: []
+  /comments:
+    post:
+      summary: Comment on a recipe
+      description: Post a comment on a given recipe
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostComment"
+            examples:
+              Valid:
+                value:
+                  recipeId: chicken_and_dumplings
+                  text: '{{$randomLoremParagraph}}'
+      responses:
+        "200":
+          description: Comment was added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostComment"
+              examples:
+                "Commented":
+                  value:
+                    recipeId: chicken_and_dumplings
+                    text: '{{$randomLoremParagraph}}'
+        "400":
+          description: Unknown recipe ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+
+components:
+  schemas:
+    Recipe:
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        name:
+          description: Name of the dish
+          type: string
+        ingredients:
+          description: list of ingredients descriptions (including amounts if needed)
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+        description:
+          description: What is interestiong about this dish
+          type: string
+        steps:
+          description: steps of the recipe
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+    PostComment:
+      required:
+        - recipe
+      properties:
+        recipeId:
+          type: string
+        text:
+          type: string
+
+
+    ErrorMessage:
+      properties:
+        status:
+          type: string
+        code:
+            type: integer
+            minimum: 0
+        message:
+            type: string
